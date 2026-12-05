@@ -12,6 +12,18 @@ O job lê `window-events` e grava resultados JSON em `window-results`. Cada linh
 
 Os watermarks toleram até 10 segundos fora de ordem para sensores e atividades e 30 segundos para transações. A janela fecha quando seu fim é alcançado pelo watermark. Os dados incluem uma mensagem com a chave reservada `_watermark` por tipo para avançar o relógio de cada fluxo. Essas mensagens são descartadas antes da agregação. A janela de sessão termina 15 minutos depois do último evento da sessão.
 
+## Instalar as dependências Python localmente
+
+Na raiz do projeto, com Python 3.10:
+
+```sh
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+O ambiente virtual serve para desenvolvimento local. A execução do laboratório com Kafka e Flink está descrita abaixo.
+
 ## Executar
 
 Na raiz deste projeto, execute:
