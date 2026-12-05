@@ -1,0 +1,11 @@
+sensor,sensor-1,1704067260000,20
+sensor,sensor-1,1704067320000,24
+sensor,sensor-1,1704067560000,30
+transaction,user-1,1704067260000,10
+transaction,user-1,1704067320000,30
+activity,user-1,1704067260000,1
+activity,user-1,1704067440000,1
+activity,user-1,1704068400000,1
+sensor,_watermark,1704069600000,0
+transaction,_watermark,1704069600000,0
+activity,_watermark,1704069600000,0
