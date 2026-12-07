@@ -43,7 +43,7 @@ docker compose exec jobmanager flink run -d -m jobmanager:8081 \
   -py /opt/flink/usrlib/windowing_job.py
 ```
 
-Quando o job aparecer como `RUNNING`, publique o arquivo de amostra uma vez:
+Quando o job aparecer como `RUNNING`, você pode fazer o teste manual pela Kafka UI, descrito abaixo. Para rodar a demonstração dos três tipos de janela, publique o arquivo de amostra uma vez:
 
 ```sh
 docker compose exec -T kafka /opt/kafka/bin/kafka-console-producer.sh \
@@ -55,6 +55,46 @@ docker compose exec -T kafka /opt/kafka/bin/kafka-console-producer.sh \
 - Clientes Kafka no computador usam `localhost:19092`. Os contêineres usam `kafka:29092`.
 
 Se uma porta estiver ocupada, defina `FLINK_PORT`, `KAFKA_UI_PORT` ou `KAFKA_PORT` no arquivo `.env` do projeto antes de iniciar.
+
+## Testar uma janela Tumbling pela Kafka UI
+
+O teste envia duas leituras de temperatura e confere a média de uma janela de cinco minutos. Comece com o job em **RUNNING** no [painel do Flink](http://localhost:18081). Se o job já estiver rodando, use essa instância para evitar processar os mesmos eventos duas vezes.
+
+1. Abra a [Kafka UI](http://localhost:18080) e vá em **Topics → window-events → Messages → Produce Message**.
+2. Deixe **Key** em branco. Cole a primeira leitura em **Value** e clique em **Produce**. Se você já publicou essa leitura, siga para a próxima.
+
+   ```text
+   sensor,sensor-1,1796659200000,75.5
+   ```
+
+3. Abra **Produce Message** novamente e publique a segunda leitura em **Value**, com **Key** em branco.
+
+   ```text
+   sensor,sensor-1,1796659260000,78.0
+   ```
+
+4. Publique o marcador abaixo como mais uma mensagem, também em **Value**, com **Key** em branco. Ele avança o watermark para além do fim da janela. O Flink exclui o marcador da média.
+
+   ```text
+   sensor,_watermark,1796659520000,0
+   ```
+
+5. Abra **Topics → window-results → Messages**, clique em **Submit** e expanda o resultado com o botão **+** à esquerda da linha.
+
+Com essas duas leituras na janela, o resultado esperado é:
+
+```json
+{
+  "window": "tumbling",
+  "key": "sensor-1",
+  "start": "2026-12-07T16:00:00Z",
+  "end": "2026-12-07T16:05:00Z",
+  "count": 2,
+  "average": 76.75
+}
+```
+
+O Flink usa os timestamps no conteúdo das mensagens para definir a janela. Os campos `start` e `end` estão em UTC. Para repetir o teste no mesmo job, use timestamps de uma nova janela posterior ao último marcador. Por exemplo, some cinco minutos (300000 ms) aos três timestamps a cada rodada.
 
 ## Conferir a saída
 
